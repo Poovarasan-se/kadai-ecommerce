@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Your cart')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap narrow">
+  <h1>Your cart</h1>
+  <div th:if="${cart.items.isEmpty()}" class="empty">
+    Your cart is empty. <a th:href="@{/}">Browse products</a>
+  </div>
+  <div th:unless="${cart.items.isEmpty()}">
+    <table class="table">
+      <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="i : ${cart.items}">
+          <td><a th:href="@{/products/{id}(id=${i.product.id})}" th:text="${i.product.name}">Name</a></td>
+          <td th:text="'₹' + ${#numbers.formatDecimal(i.product.price,1,'COMMA',2,'POINT')}">₹0</td>
+          <td>
+            <form th:action="@{/cart/update}" method="post" class="inline">
+              <input type="hidden" name="productId" th:value="${i.product.id}">
+              <input type="number" name="quantity" th:value="${i.quantity}" min="1">
+              <button class="btn sm ghost">Update</button>
+            </form>
+          </td>
+          <td th:text="'₹' + ${#numbers.formatDecimal(i.lineTotal,1,'COMMA',2,'POINT')}">₹0</td>
+          <td>
+            <form th:action="@{/cart/remove}" method="post">
+              <input type="hidden" name="productId" th:value="${i.product.id}">
+              <button class="link danger">Remove</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="summary">
+      <span>Total</span>
+      <strong class="price" th:text="'₹' + ${#numbers.formatDecimal(cart.total,1,'COMMA',2,'POINT')}">₹0</strong>
+      <a class="btn" th:href="@{/checkout}">Go to checkout</a>
+    </div>
+  </div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

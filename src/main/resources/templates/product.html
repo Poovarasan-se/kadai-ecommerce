@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${product.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap detail">
+  <div class="big thumb">
+    <img th:if="${product.imageUrl}" th:src="${product.imageUrl}" th:alt="${product.name}">
+    <span th:unless="${product.imageUrl}" th:text="${#strings.substring(product.name,0,1)}">P</span>
+  </div>
+  <div>
+    <small th:text="${product.category}">Category</small>
+    <h1 th:text="${product.name}">Product name</h1>
+    <p class="price big-price" th:text="'₹' + ${#numbers.formatDecimal(product.price,1,'COMMA',2,'POINT')}">₹0.00</p>
+    <p th:text="${product.description}">Description</p>
+    <p class="muted" th:text="${product.stock > 0} ? ${product.stock} + ' in stock' : 'Out of stock'">In stock</p>
+    <form th:action="@{/cart/add}" method="post" class="inline" th:if="${product.stock > 0}">
+      <input type="hidden" name="productId" th:value="${product.id}">
+      <label>Quantity <input type="number" name="quantity" value="1" min="1" th:max="${product.stock}"></label>
+      <button class="btn">Add to cart</button>
+    </form>
+  </div>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

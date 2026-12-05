@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" th:if="${_csrf}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf}" th:content="${_csrf.headerName}">
+  <title th:text="${title}">Kadai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="top" th:fragment="header">
+  <div class="wrap bar">
+    <a class="logo" th:href="@{/}">Kadai</a>
+    <form class="search" th:action="@{/}" method="get">
+      <input type="search" name="q" placeholder="Search products" aria-label="Search products">
+    </form>
+    <nav class="links">
+      <a th:href="@{/orders}" th:if="${currentUser != null}">Orders</a>
+      <a th:href="@{/admin/products/new}" th:if="${currentUser != null and currentUser.admin}">Add product</a>
+      <a th:href="@{/cart}" class="cart">Cart <span class="badge" th:text="${cartCount ?: 0}">0</span></a>
+      <a th:href="@{/login}" th:if="${currentUser == null}">Log in</a>
+      <form th:action="@{/logout}" method="post" th:if="${currentUser != null}">
+        <button class="link" type="submit">Log out</button>
+      </form>
+    </nav>
+  </div>
+</header>
+
+<th:block th:fragment="footer">
+  <footer class="foot"><div class="wrap">© Kadai. Practice project.</div></footer>
+
+  <button id="chat-toggle" class="chat-toggle" aria-label="Open shopping assistant">Ask Kadai</button>
+  <aside id="chat" class="chat" hidden aria-label="Shopping assistant">
+    <div class="chat-head"><strong>Shopping assistant</strong><button id="chat-close" class="link" aria-label="Close">✕</button></div>
+    <div id="chat-log" class="chat-log" aria-live="polite">
+      <p class="msg bot">Hi! Ask me about products, orders or delivery.</p>
+    </div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" autocomplete="off" placeholder="Type your question" required>
+      <button class="btn sm">Send</button>
+    </form>
+  </aside>
+  <script th:src="@{/js/chat.js}"></script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kadai')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Everyday things, delivered to your door</h1>
+    <nav class="chips" aria-label="Categories">
+      <a th:href="@{/}" th:classappend="${category == null} ? 'on'">All</a>
+      <a th:each="c : ${categories}" th:href="@{/(category=${c})}" th:text="${c}"
+         th:classappend="${c == category} ? 'on'">Category</a>
+    </nav>
+  </section>
+
+  <section class="grid" th:if="${!products.isEmpty()}">
+    <article class="card" th:each="p : ${products}">
+      <a class="thumb" th:href="@{/products/{id}(id=${p.id})}">
+        <img th:if="${p.imageUrl}" th:src="${p.imageUrl}" th:alt="${p.name}">
+        <span th:unless="${p.imageUrl}" th:text="${#strings.substring(p.name,0,1)}">P</span>
+      </a>
+      <div class="body">
+        <small th:text="${p.category}">Category</small>
+        <h3><a th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Product name</a></h3>
+        <div class="row">
+          <strong class="price" th:text="'₹' + ${#numbers.formatDecimal(p.price,1,'COMMA',2,'POINT')}">₹0.00</strong>
+          <form th:action="@{/cart/add}" method="post">
+            <input type="hidden" name="productId" th:value="${p.id}">
+            <input type="hidden" name="quantity" value="1">
+            <button class="btn sm">Add to cart</button>
+          </form>
+        </div>
+      </div>
+    </article>
+  </section>
+  <p class="empty" th:if="${products.isEmpty()}">No products found. Try another search or category.</p>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>
